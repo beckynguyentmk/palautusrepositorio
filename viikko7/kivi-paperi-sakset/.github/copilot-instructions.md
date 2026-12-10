@@ -36,6 +36,13 @@ uv run python src/web.py
 
 Then open `http://127.0.0.1:8000`.
 
+Run the browser tests headlessly with:
+
+```sh
+cd viikko7/kivi-paperi-sakset
+bash run_robot_tests.sh
+```
+
 `uv sync` is optional for this project because `pyproject.toml` declares no
 dependencies. A quick non-interactive smoke test is:
 
@@ -44,8 +51,8 @@ cd viikko7/kivi-paperi-sakset
 printf 'q\n' | uv run python src/index.py
 ```
 
-There is currently no test directory, test runner configuration, build step, or
-lint configuration in `kivi-paperi-sakset`.
+There is no build or lint configuration in `kivi-paperi-sakset`. Python unittest
+tests are in `tests/`, and browser tests are in `src/tests/`.
 
 ## Code conventions
 
