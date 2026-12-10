@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-Paperi-Sakset</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Kivi-Paperi-Sakset</h1>
+
+      <section id="valikko" aria-labelledby="pelivalinta">
+        <h2 id="pelivalinta">Valitse pelimuoto</h2>
+        <button data-pelityyppi="a">Ihminen vastaan ihminen</button>
+        <button data-pelityyppi="b">Ihminen vastaan yksinkertainen tekoäly</button>
+        <button data-pelityyppi="c">Ihminen vastaan parannettu tekoäly</button>
+      </section>
+
+      <section id="peli" hidden>
+        <h2 id="pelimuoto"></h2>
+        <div id="tila" aria-live="polite"></div>
+
+        <div id="siirrot">
+          <button data-siirto="k">Kivi</button>
+          <button data-siirto="p">Paperi</button>
+          <button data-siirto="s">Sakset</button>
+        </div>
+
+        <div class="tulokset">
+          <p>Pelaaja 1: <strong id="piste1">0</strong></p>
+          <p>Pelaaja 2: <strong id="piste2">0</strong></p>
+          <p>Tasapelit: <strong id="tasapelit">0</strong></p>
+        </div>
+
+        <p id="viimeisin"></p>
+        <button id="uusi-peli">Aloita uusi peli</button>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
