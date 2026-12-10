@@ -27,6 +27,16 @@ Human Against Improved AI Round
     Click  css=[data-siirto="p"]
     Get Text  id=viimeisin  *=  Edellinen kierros
 
+Match Ends When Player One Reaches Five Wins
+    Click  css=[data-pelityyppi="a"]
+    FOR  ${index}  IN RANGE  5
+        Click  css=[data-siirto="k"]
+        Click  css=[data-siirto="s"]
+    END
+    Get Text  id=piste1  ==  5
+    Get Text  id=tila  ==  Pelaaja 1 voitti ottelun!
+    Get Element States  css=[data-siirto="k"]  contains  disabled
+
 New Game Returns To Selection
     Click  css=[data-pelityyppi="b"]
     Click  css=[data-siirto="k"]

@@ -12,6 +12,9 @@ class KiviPaperiSakset(ABC):
             self.pelaa_kierros(ekan_siirto, tokan_siirto, tuomari)
             print(tuomari)
 
+            if tuomari.peli_paattynyt:
+                break
+
             ekan_siirto = self._ensimmaisen_siirto()
             tokan_siirto = self._toisen_siirto(ekan_siirto)
 

@@ -1,5 +1,7 @@
 import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 
@@ -56,6 +58,39 @@ class KierrosTest(unittest.TestCase):
         self.assertEqual(tuomari.ekan_pisteet, 0)
         self.assertEqual(tuomari.tokan_pisteet, 0)
         self.assertEqual(tuomari.tasapelit, 0)
+
+
+class DeterministinenPeli(KiviPaperiSakset):
+    def __init__(self, siirrot, toisen_siirto):
+        self.siirrot = iter(siirrot)
+        self.siirtojen_maara = 0
+        self.toisen_siirto = toisen_siirto
+
+    def _ensimmaisen_siirto(self):
+        self.siirtojen_maara += 1
+        return next(self.siirrot)
+
+    def _toisen_siirto(self, ekan_siirto):
+        return self.toisen_siirto
+
+
+class OttelunPaattyminenTest(unittest.TestCase):
+    def test_match_ends_when_either_player_reaches_five_wins(self):
+        cases = (
+            (["k"] * 5, "s", "Pelitilanne: 5 - 0"),
+            (["s"] * 5, "k", "Pelitilanne: 0 - 5"),
+        )
+
+        for siirrot, toisen_siirto, lopputulos in cases:
+            with self.subTest(lopputulos=lopputulos):
+                peli = DeterministinenPeli(siirrot, toisen_siirto)
+                tuloste = StringIO()
+
+                with redirect_stdout(tuloste):
+                    peli.pelaa()
+
+                self.assertEqual(peli.siirtojen_maara, 5)
+                self.assertIn(lopputulos, tuloste.getvalue())
 
 
 if __name__ == "__main__":

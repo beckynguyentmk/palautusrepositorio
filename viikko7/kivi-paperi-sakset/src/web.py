@@ -35,6 +35,7 @@ def pelitila(pelitunnus):
             "pelaaja2": tuomari.tokan_pisteet,
             "tasapelit": tuomari.tasapelit,
         },
+        "peli_paattynyt": tuomari.peli_paattynyt,
         "viimeisin": peli["viimeisin"],
     }
 
@@ -117,6 +118,10 @@ class WebKyselykasittelija(BaseHTTPRequestHandler):
                     return
 
                 tila = pelit[pelitunnus]
+
+                if tila["tuomari"].peli_paattynyt:
+                    self._vastaa(409, {"virhe": "Peli on päättynyt"})
+                    return
 
                 if tila["pelityyppi"] == "a":
                     if not tila["odottaa_toka_siirtoa"]:

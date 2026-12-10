@@ -24,13 +24,22 @@ function naytaTila(tila) {
       `${nimet[tila.viimeisin.pelaaja2]}`;
   }
 
-  if (tila.pelityyppi === "a" && tila.odottaa_toka_siirtoa) {
+  if (tila.peli_paattynyt) {
+    const voittaja =
+      tila.pisteet.pelaaja1 >= 5 ? "Pelaaja 1" : "Pelaaja 2";
+    document.querySelector("#tila").textContent =
+      `${voittaja} voitti ottelun!`;
+  } else if (tila.pelityyppi === "a" && tila.odottaa_toka_siirtoa) {
     document.querySelector("#tila").textContent =
       "Ensimmäisen pelaajan siirto tallennettu. Pelaaja 2, tee siirtosi.";
   } else {
     document.querySelector("#tila").textContent =
       "Valitse kivi, paperi tai sakset.";
   }
+
+  document.querySelectorAll("[data-siirto]").forEach((button) => {
+    button.disabled = tila.peli_paattynyt;
+  });
 }
 
 async function aloitaPeli(valittuPelityyppi) {
