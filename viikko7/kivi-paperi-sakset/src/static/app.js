@@ -43,10 +43,14 @@ function naytaTila(tila) {
 }
 
 async function aloitaPeli(valittuPelityyppi) {
+  const edellinenPelitunnus = pelitunnus;
   const vastaus = await fetch("/api/peli", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pelityyppi: valittuPelityyppi }),
+    body: JSON.stringify({
+      pelityyppi: valittuPelityyppi,
+      pelitunnus: edellinenPelitunnus,
+    }),
   });
 
   const tila = await vastaus.json();
@@ -91,6 +95,4 @@ document.querySelector("#uusi-peli").addEventListener("click", () => {
   document.querySelector("#valikko").hidden = false;
   document.querySelector("#peli").hidden = true;
   document.querySelector("#viimeisin").textContent = "";
-  pelitunnus = null;
-  pelityyppi = null;
 });

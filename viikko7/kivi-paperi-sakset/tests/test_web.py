@@ -52,6 +52,30 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         return tila["pelitunnus"]
 
+    def test_old_game_is_removed_when_new_game_is_started(self):
+        vanha_pelitunnus = self.aloita_peli("b")
+
+        status, tila = self.post(
+            "/api/peli",
+            {"pelityyppi": "a", "pelitunnus": vanha_pelitunnus},
+        )
+
+        self.assertEqual(status, 200)
+        self.assertNotIn(vanha_pelitunnus, web.pelit)
+        self.assertIn(tila["pelitunnus"], web.pelit)
+
+    def test_expired_game_is_removed_when_games_are_cleaned_up(self):
+        pelitunnus = self.aloita_peli("b")
+        web.pelit[pelitunnus]["viimeisin_toiminta"] = (
+            web.time.monotonic() - web.PELIAIKAKATKAISU_SEKUNTIA
+        )
+
+        status, tila = self.post("/api/peli", {"pelityyppi": "a"})
+
+        self.assertEqual(status, 200)
+        self.assertNotIn(pelitunnus, web.pelit)
+        self.assertIn(tila["pelitunnus"], web.pelit)
+
     def test_ai_reaching_three_wins_with_two_win_lead_ends_match_and_rejects_more_moves(self):
         pelitunnus = self.aloita_peli("b")
         peli = web.pelit[pelitunnus]

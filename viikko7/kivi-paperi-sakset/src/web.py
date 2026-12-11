@@ -1,6 +1,7 @@
 import json
 import secrets
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -14,6 +15,20 @@ pelit = {}
 pelit_lukko = threading.Lock()
 PELITYYPIT = {"a", "b", "c"}
 SIIROT = {"k", "p", "s"}
+PELIAIKAKATKAISU_SEKUNTIA = 60 * 60
+
+
+def siivoa_pelit(nyt=None):
+    if nyt is None:
+        nyt = time.monotonic()
+
+    vanhentuneet = [
+        pelitunnus
+        for pelitunnus, tila in pelit.items()
+        if nyt - tila["viimeisin_toiminta"] >= PELIAIKAKATKAISU_SEKUNTIA
+    ]
+    for pelitunnus in vanhentuneet:
+        pelit.pop(pelitunnus, None)
 
 
 def pelaa_kierros(pelityyppi, peli, tuomari, ekan_siirto, tokan_siirto=None):
@@ -84,6 +99,7 @@ class WebKyselykasittelija(BaseHTTPRequestHandler):
         if polku == "/api/peli":
             data = self._lue_json()
             pelityyppi = data.get("pelityyppi")
+            vanha_pelitunnus = data.get("pelitunnus")
             if pelityyppi not in PELITYYPIT:
                 self._vastaa(400, {"virhe": "Tuntematon pelityyppi"})
                 return
@@ -91,6 +107,9 @@ class WebKyselykasittelija(BaseHTTPRequestHandler):
             peli = luo_peli(pelityyppi)
             pelitunnus = secrets.token_urlsafe(16)
             with pelit_lukko:
+                siivoa_pelit()
+                if vanha_pelitunnus:
+                    pelit.pop(vanha_pelitunnus, None)
                 pelit[pelitunnus] = {
                     "pelityyppi": pelityyppi,
                     "peli": peli,
@@ -98,6 +117,7 @@ class WebKyselykasittelija(BaseHTTPRequestHandler):
                     "odottaa_toka_siirtoa": False,
                     "eka_siirto": None,
                     "viimeisin": None,
+                    "viimeisin_toiminta": time.monotonic(),
                 }
 
             self._vastaa(200, pelitila(pelitunnus))
@@ -113,11 +133,13 @@ class WebKyselykasittelija(BaseHTTPRequestHandler):
                 return
 
             with pelit_lukko:
+                siivoa_pelit()
                 if pelitunnus not in pelit:
                     self._vastaa(404, {"virhe": "Peliä ei löytynyt"})
                     return
 
                 tila = pelit[pelitunnus]
+                tila["viimeisin_toiminta"] = time.monotonic()
 
                 if tila["tuomari"].peli_paattynyt:
                     self._vastaa(409, {"virhe": "Peli on päättynyt"})
