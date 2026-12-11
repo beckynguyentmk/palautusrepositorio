@@ -75,10 +75,10 @@ class DeterministinenPeli(KiviPaperiSakset):
 
 
 class OttelunPaattyminenTest(unittest.TestCase):
-    def test_match_ends_when_either_player_reaches_five_wins(self):
+    def test_match_ends_when_either_player_reaches_three_wins_and_leads_by_two(self):
         cases = (
-            (["k"] * 5, "s", "Pelitilanne: 5 - 0"),
-            (["s"] * 5, "k", "Pelitilanne: 0 - 5"),
+            (["k"] * 3, "s", "Pelitilanne: 3 - 0"),
+            (["s"] * 3, "k", "Pelitilanne: 0 - 3"),
         )
 
         for siirrot, toisen_siirto, lopputulos in cases:
@@ -89,8 +89,40 @@ class OttelunPaattyminenTest(unittest.TestCase):
                 with redirect_stdout(tuloste):
                     peli.pelaa()
 
-                self.assertEqual(peli.siirtojen_maara, 5)
+                self.assertEqual(peli.siirtojen_maara, 3)
                 self.assertIn(lopputulos, tuloste.getvalue())
+
+    def test_match_does_not_end_without_three_wins_or_two_win_lead(self):
+        cases = (
+            (2, 0),
+            (3, 2),
+            (2, 3),
+            (3, 3),
+        )
+
+        for ekan_pisteet, tokan_pisteet in cases:
+            with self.subTest(ekan_pisteet=ekan_pisteet, tokan_pisteet=tokan_pisteet):
+                tuomari = Tuomari()
+                tuomari.ekan_pisteet = ekan_pisteet
+                tuomari.tokan_pisteet = tokan_pisteet
+
+                self.assertFalse(tuomari.peli_paattynyt)
+
+    def test_match_ends_when_both_thresholds_are_reached(self):
+        for ekan_pisteet, tokan_pisteet in (
+            (3, 0),
+            (0, 3),
+            (3, 1),
+            (1, 3),
+            (4, 2),
+            (2, 4),
+        ):
+            with self.subTest(ekan_pisteet=ekan_pisteet, tokan_pisteet=tokan_pisteet):
+                tuomari = Tuomari()
+                tuomari.ekan_pisteet = ekan_pisteet
+                tuomari.tokan_pisteet = tokan_pisteet
+
+                self.assertTrue(tuomari.peli_paattynyt)
 
 
 if __name__ == "__main__":

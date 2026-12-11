@@ -52,10 +52,10 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         return tila["pelitunnus"]
 
-    def test_ai_winning_fifth_point_ends_match_and_api_rejects_more_moves(self):
+    def test_ai_reaching_three_wins_with_two_win_lead_ends_match_and_rejects_more_moves(self):
         pelitunnus = self.aloita_peli("b")
         peli = web.pelit[pelitunnus]
-        peli["tuomari"].tokan_pisteet = 4
+        peli["tuomari"].tokan_pisteet = 2
         peli["peli"]._toisen_siirto = lambda ekan_siirto: "p"
 
         status, tila = self.post(
@@ -64,7 +64,7 @@ class WebApiTest(unittest.TestCase):
 
         self.assertEqual(status, 200)
         self.assertTrue(tila["peli_paattynyt"])
-        self.assertEqual(tila["pisteet"]["pelaaja2"], 5)
+        self.assertEqual(tila["pisteet"]["pelaaja2"], 3)
 
         status, virhe = self.post(
             "/api/kierros", {"pelitunnus": pelitunnus, "siirto": "s"}
@@ -72,7 +72,7 @@ class WebApiTest(unittest.TestCase):
 
         self.assertEqual(status, 409)
         self.assertEqual(virhe["virhe"], "Peli on päättynyt")
-        self.assertEqual(peli["tuomari"].tokan_pisteet, 5)
+        self.assertEqual(peli["tuomari"].tokan_pisteet, 3)
 
 
 if __name__ == "__main__":
