@@ -26,7 +26,7 @@ function naytaTila(tila) {
 
   if (tila.peli_paattynyt) {
     const voittaja =
-      tila.pisteet.pelaaja1 >= 5 ? "Pelaaja 1" : "Pelaaja 2";
+      tila.pisteet.pelaaja1>tila.pisteet.pelaaja2 ? "Pelaaja 1" : "Pelaaja 2";
     document.querySelector("#tila").textContent =
       `${voittaja} voitti ottelun!`;
   } else if (tila.pelityyppi === "a" && tila.odottaa_toka_siirtoa) {
